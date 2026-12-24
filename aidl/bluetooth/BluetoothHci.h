@@ -20,6 +20,7 @@
 #include <aidl/android/hardware/bluetooth/BnBluetoothHci.h>
 #include <aidl/android/hardware/bluetooth/IBluetoothHciCallbacks.h>
 
+#include <mutex>
 #include <string>
 
 #include "h4_protocol.h"

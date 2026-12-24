@@ -24,6 +24,7 @@
 #include <utils/Log.h>
 
 #include <iostream>
+#include <mutex>
 
 #include "bluetooth_address.h"
 #include "h4_protocol.h"

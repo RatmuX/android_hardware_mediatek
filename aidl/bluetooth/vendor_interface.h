@@ -19,6 +19,8 @@
 
 #include <hidl/HidlSupport.h>
 
+#include <functional>
+
 #include "BluetoothHci.h"
 #include "async_fd_watcher.h"
 #include "bluetooth_address.h"
