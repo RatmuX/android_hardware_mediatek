@@ -27,6 +27,22 @@
 static wifi_hal_legacy_fn* fln = nullptr;
 static void* lib_handle = nullptr;
 
+/*
+ * The framework may request the chip debug info before any interface handle is known, in which case
+ * the HAL service passes a null handle. The vendor library dereferences it without a check.
+ */
+static wifi_error wifi_get_firmware_version_checked(wifi_interface_handle iface, char* buffer,
+                                                    int buffer_size) {
+    if (!iface) return WIFI_ERROR_UNINITIALIZED;
+    return fln->wifi_get_firmware_version(iface, buffer, buffer_size);
+}
+
+static wifi_error wifi_get_driver_version_checked(wifi_interface_handle iface, char* buffer,
+                                                  int buffer_size) {
+    if (!iface) return WIFI_ERROR_UNINITIALIZED;
+    return fln->wifi_get_driver_version(iface, buffer, buffer_size);
+}
+
 wifi_error init_wifi_vendor_hal_func_table(wifi_hal_fn* fn) {
     init_wifi_vendor_hal_func_table_legacy_t init_fn;
     wifi_error ret = WIFI_ERROR_NONE;
@@ -111,7 +127,9 @@ wifi_error init_wifi_vendor_hal_func_table(wifi_hal_fn* fn) {
     SET_IF_NOT_NULL(fn, fln, wifi_reset_log_handler);
     SET_IF_NOT_NULL(fn, fln, wifi_set_alert_handler);
     SET_IF_NOT_NULL(fn, fln, wifi_reset_alert_handler);
-    SET_IF_NOT_NULL(fn, fln, wifi_get_firmware_version);
+    if (fln->wifi_get_firmware_version) {
+        fn->wifi_get_firmware_version = wifi_get_firmware_version_checked;
+    }
     SET_IF_NOT_NULL(fn, fln, wifi_get_ring_buffers_status);
     SET_IF_NOT_NULL(fn, fln, wifi_get_logger_supported_feature_set);
     SET_IF_NOT_NULL(fn, fln, wifi_get_ring_data);
@@ -119,7 +137,9 @@ wifi_error init_wifi_vendor_hal_func_table(wifi_hal_fn* fn) {
     SET_IF_NOT_NULL(fn, fln, wifi_disable_tdls);
     SET_IF_NOT_NULL(fn, fln, wifi_get_tdls_status);
     SET_IF_NOT_NULL(fn, fln, wifi_get_tdls_capabilities);
-    SET_IF_NOT_NULL(fn, fln, wifi_get_driver_version);
+    if (fln->wifi_get_driver_version) {
+        fn->wifi_get_driver_version = wifi_get_driver_version_checked;
+    }
     SET_IF_NOT_NULL(fn, fln, wifi_set_passpoint_list);
     SET_IF_NOT_NULL(fn, fln, wifi_reset_passpoint_list);
     SET_IF_NOT_NULL(fn, fln, wifi_set_lci);
